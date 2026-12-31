@@ -6,11 +6,16 @@ import Pagination from "../../components/common/Pagination";
 import EmptyState from "../../components/common/EmptyState";
 import CustomerDetailModal from "../../components/customers/CustomerDetailModal";
 import { ROLE_META } from "../../constants/statuses";
+import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
+import { getRoleLabel } from "../../i18n/translations";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useCustomersQuery } from "../../hooks/useAdminQueries";
 import { formatCurrency, formatDateOnly } from "../../utils/formatters";
 
 export default function CustomersPage() {
+  const { isSuperAdmin } = useAuth();
+  const { lang, t } = useLanguage();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
@@ -35,10 +40,12 @@ export default function CustomersPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-          Customers
+          {t("customers.title")}
         </h1>
         <p className="text-xs text-neutral-500 mt-0.5">
-          Registered users synced from Firebase Auth with order history & spend
+          {isSuperAdmin
+            ? t("customers.subtitleSuper")
+            : t("customers.subtitleScoped")}
         </p>
       </div>
 
@@ -53,7 +60,7 @@ export default function CustomersPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search name, email, phone..."
+              placeholder={t("customers.searchPlaceholder")}
               className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] pl-8 pr-3 py-2 text-xs outline-none focus:bg-white focus:border-[#F04E23]"
             />
           </div>
@@ -61,25 +68,27 @@ export default function CustomersPage() {
 
         {isLoading ? (
           <div className="py-16 text-center text-xs text-neutral-400">
-            Loading customers...
+            {t("customers.loading")}
           </div>
         ) : customers.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="No customers found"
-            description="Users appear here as soon as they sign in to Bazar."
+            title={t("customers.emptyTitle")}
+            description={t("customers.emptyDesc")}
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr className="border-b border-neutral-100 text-[11px] font-semibold text-neutral-500">
-                  <th className="py-3 px-3">Customer</th>
-                  <th className="py-3 px-3">Role</th>
-                  <th className="py-3 px-3">Orders</th>
-                  <th className="py-3 px-3">Total Spend</th>
-                  <th className="py-3 px-3">Phone</th>
-                  <th className="py-3 px-3 text-right">Joined</th>
+                  <th className="py-3 px-3">{t("customers.customerCol")}</th>
+                  <th className="py-3 px-3">{t("common.role")}</th>
+                  <th className="py-3 px-3">{t("customers.ordersCol")}</th>
+                  <th className="py-3 px-3">{t("customers.spendCol")}</th>
+                  <th className="py-3 px-3">{t("common.phone")}</th>
+                  <th className="py-3 px-3 text-right">
+                    {t("customers.joinedCol")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -106,7 +115,7 @@ export default function CustomersPage() {
                       </td>
                       <td className="py-3 px-3">
                         <StatusBadge
-                          label={roleMeta.label}
+                          label={getRoleLabel(c.role, lang)}
                           className={roleMeta.className}
                         />
                       </td>
@@ -136,7 +145,7 @@ export default function CustomersPage() {
             totalPages={pagination.totalPages}
             totalItems={pagination.totalCustomers}
             perPage={pagination.perPage}
-            itemLabel="customers"
+            itemLabel={t("common.customers")}
             onPageChange={setPage}
           />
         )}

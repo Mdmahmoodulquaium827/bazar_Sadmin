@@ -2,10 +2,12 @@ import { useState } from "react";
 import { History } from "lucide-react";
 import Pagination from "../../components/common/Pagination";
 import EmptyState from "../../components/common/EmptyState";
+import { useLanguage } from "../../context/LanguageContext";
 import { useAuditLogsQuery } from "../../hooks/useAdminQueries";
 import { formatShortDate } from "../../utils/formatters";
 
 export default function AuditLogsPage() {
+  const { t } = useLanguage();
   const [page, setPage] = useState(1);
   const { data, isLoading } = useAuditLogsQuery({ page, limit: 20 });
 
@@ -21,33 +23,31 @@ export default function AuditLogsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-          Audit Logs
+          {t("audit.title")}
         </h1>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          Chronological record of order updates, role changes, and inbox actions
-        </p>
+        <p className="text-xs text-neutral-500 mt-0.5">{t("audit.subtitle")}</p>
       </div>
 
       <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
         {isLoading ? (
           <div className="py-16 text-center text-xs text-neutral-400">
-            Loading audit trail...
+            {t("audit.loading")}
           </div>
         ) : logs.length === 0 ? (
           <EmptyState
             icon={History}
-            title="No activity recorded yet"
-            description="Administrative actions will be logged automatically here."
+            title={t("audit.emptyTitle")}
+            description={t("audit.emptyDesc")}
           />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[600px]">
               <thead>
                 <tr className="border-b border-neutral-100 text-[11px] font-semibold text-neutral-500">
-                  <th className="py-3 px-3">Action</th>
-                  <th className="py-3 px-3">Details</th>
-                  <th className="py-3 px-3">Actor</th>
-                  <th className="py-3 px-3 text-right">Time</th>
+                  <th className="py-3 px-3">{t("audit.actionCol")}</th>
+                  <th className="py-3 px-3">{t("audit.detailsCol")}</th>
+                  <th className="py-3 px-3">{t("audit.actorCol")}</th>
+                  <th className="py-3 px-3 text-right">{t("audit.timeCol")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -80,7 +80,7 @@ export default function AuditLogsPage() {
             totalPages={pagination.totalPages}
             totalItems={pagination.totalLogs}
             perPage={pagination.perPage}
-            itemLabel="events"
+            itemLabel={t("common.events")}
             onPageChange={setPage}
           />
         )}

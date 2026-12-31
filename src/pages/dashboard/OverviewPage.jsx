@@ -13,11 +13,14 @@ import RevenueChart from "../../components/dashboard/RevenueChart";
 import StatusBadge from "../../components/common/StatusBadge";
 import { ORDER_STATUS_META } from "../../constants/statuses";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
+import { getStatusLabel } from "../../i18n/translations";
 import { useOverviewQuery } from "../../hooks/useAdminQueries";
 import { formatCurrency, formatShortDate } from "../../utils/formatters";
 
 export default function OverviewPage() {
   const { autoRefresh } = useAuth();
+  const { lang, t } = useLanguage();
   const { data, isLoading, isError, error } = useOverviewQuery(
     autoRefresh ? 15000 : false
   );
@@ -25,56 +28,59 @@ export default function OverviewPage() {
 
   const stats = [
     {
-      label: "Total Revenue",
+      label: t("overview.totalRevenue"),
       value: formatCurrency(overview?.totalRevenue ?? 0),
       icon: DollarSign,
       iconBg: "bg-emerald-50 text-emerald-700",
       trendText: formatCurrency(overview?.revenueToday ?? 0),
-      subText: "today",
+      subText: t("overview.today"),
     },
     {
-      label: "Total Orders",
+      label: t("overview.totalOrders"),
       value: String(overview?.totalOrders ?? 0),
       icon: ShoppingBag,
       iconBg: "bg-[#FFF3EF] text-[#F04E23]",
       trendText: `${overview?.unfulfilledCount ?? 0}`,
-      subText: "pending",
+      subText: t("overview.pending"),
     },
     {
-      label: "Avg Order Value",
+      label: t("overview.avgOrderValue"),
       value: formatCurrency(overview?.avgOrderValue ?? 0),
       icon: ShoppingBag,
       iconBg: "bg-neutral-100 text-neutral-800",
       trendText: `${overview?.deliveredCount ?? 0}`,
-      subText: "fulfilled",
+      subText: t("overview.fulfilled"),
     },
     {
-      label: "Products",
+      label: t("overview.productsLabel"),
       value: String(overview?.totalProducts ?? 0),
       icon: Package,
       iconBg: "bg-amber-50 text-amber-600",
       trendText: `${overview?.lowStockProductsCount ?? 0}`,
       trendTone:
         (overview?.lowStockProductsCount ?? 0) > 0 ? "negative" : "positive",
-      subText: "low stock",
+      subText: t("overview.lowStockTag"),
     },
     {
-      label: "Customers",
+      label: t("overview.customersLabel"),
       value: String(overview?.totalCustomers ?? 0),
       icon: Users,
       iconBg: "bg-emerald-50 text-emerald-700",
-      trendText: "Active",
-      subText: "registered",
+      trendText: t("overview.active"),
+      subText: t("overview.registered"),
     },
     {
-      label: "Unread Messages",
+      label: t("overview.unreadMessages"),
       value: String(overview?.unreadMessagesCount ?? 0),
       icon: MessageSquare,
       iconBg: "bg-[#FFF3EF] text-[#D94118]",
-      trendText: (overview?.unreadMessagesCount ?? 0) > 0 ? "Reply" : "Clear",
+      trendText:
+        (overview?.unreadMessagesCount ?? 0) > 0
+          ? t("overview.reply")
+          : t("overview.clear"),
       trendTone:
         (overview?.unreadMessagesCount ?? 0) > 0 ? "negative" : "positive",
-      subText: "support inbox",
+      subText: t("overview.supportInbox"),
     },
   ];
 
@@ -83,17 +89,17 @@ export default function OverviewPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-            Overview
+            {t("overview.title")}
           </h1>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Executive snapshot of orders, catalog stock, and storefront activity
+            {t("overview.subtitle")}
           </p>
         </div>
         <Link
           to="/orders"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F04E23] hover:bg-[#D94118] text-white text-xs font-semibold transition"
         >
-          Open Order Queue <ArrowRight className="w-3.5 h-3.5" />
+          {t("overview.openOrderQueue")} <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
@@ -103,46 +109,44 @@ export default function OverviewPage() {
         </div>
       )}
 
-      <QuickStatsGrid title="Platform Metrics" stats={stats} />
+      <QuickStatsGrid title={t("overview.platformMetrics")} stats={stats} />
 
       <div className="grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-5">
         <RevenueChart
           data={overview?.revenueSeries || []}
-          title="7-Day Revenue"
-          subtitle="Live order revenue from MongoDB"
+          title={t("overview.revenue7d")}
+          subtitle={t("overview.revenue7dSub")}
           height={280}
         />
 
-        {/* Low Stock Alert Card */}
         <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-[#F04E23]" />
               <h3 className="text-sm font-bold text-neutral-900">
-                Low Stock Watchlist
+                {t("overview.lowStock")}
               </h3>
             </div>
             <Link
               to="/catalog"
               className="text-xs font-semibold text-[#F04E23] hover:underline"
             >
-              Manage
+              {t("overview.manage")}
             </Link>
           </div>
 
           {isLoading ? (
-            <p className="text-xs text-neutral-400 py-6 text-center">Loading...</p>
+            <p className="text-xs text-neutral-400 py-6 text-center">
+              {t("common.loading")}
+            </p>
           ) : (overview?.lowStockProducts || []).length === 0 ? (
             <p className="text-xs text-neutral-500 py-6 text-center">
-              All products are comfortably stocked.
+              {t("overview.allStocked")}
             </p>
           ) : (
             <div className="divide-y divide-neutral-100">
               {overview.lowStockProducts.map((item) => (
-                <div
-                  key={item._id}
-                  className="py-3 flex items-center gap-3"
-                >
+                <div key={item._id} className="py-3 flex items-center gap-3">
                   <img
                     src={item.thumbnail}
                     alt=""
@@ -163,7 +167,7 @@ export default function OverviewPage() {
                         : "bg-amber-50 text-amber-700"
                     }`}
                   >
-                    {item.stock} left
+                    {item.stock} {t("common.left")}
                   </span>
                 </div>
               ))}
@@ -172,32 +176,33 @@ export default function OverviewPage() {
         </section>
       </div>
 
-      {/* Recent Orders */}
       <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <h3 className="text-sm font-bold text-neutral-900">Recent Orders</h3>
+          <h3 className="text-sm font-bold text-neutral-900">
+            {t("overview.recentOrders")}
+          </h3>
           <Link
             to="/orders"
             className="text-xs font-semibold text-[#F04E23] hover:underline"
           >
-            View all →
+            {t("overview.viewAll")}
           </Link>
         </div>
 
         {(overview?.recentOrders || []).length === 0 ? (
           <p className="text-xs text-neutral-500 py-6 text-center">
-            No orders yet.
+            {t("overview.noOrdersYet")}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[540px]">
               <thead>
                 <tr className="border-b border-neutral-100 text-neutral-400 font-semibold">
-                  <th className="py-2.5 pr-3">Order ID</th>
-                  <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Total</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 pl-3 text-right">Date</th>
+                  <th className="py-2.5 pr-3">{t("overview.orderId")}</th>
+                  <th className="py-2.5 px-3">{t("overview.customer")}</th>
+                  <th className="py-2.5 px-3">{t("common.total")}</th>
+                  <th className="py-2.5 px-3">{t("common.status")}</th>
+                  <th className="py-2.5 pl-3 text-right">{t("common.date")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -216,7 +221,10 @@ export default function OverviewPage() {
                         {formatCurrency(order.totalAmount)}
                       </td>
                       <td className="py-3 px-3">
-                        <StatusBadge label={meta.label} className={meta.className} />
+                        <StatusBadge
+                          label={getStatusLabel(order.status, lang)}
+                          className={meta.className}
+                        />
                       </td>
                       <td className="py-3 pl-3 text-right text-neutral-400 tabular-nums">
                         {formatShortDate(order.createdAt)}

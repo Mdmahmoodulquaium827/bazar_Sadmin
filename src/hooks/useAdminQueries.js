@@ -93,11 +93,56 @@ export function useCustomersQuery(params) {
   });
 }
 
+export function useStaffQuery(params) {
+  return useQuery({
+    queryKey: ["admin", "staff", params],
+    queryFn: () => adminApi.getStaff(params),
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function useAccessRequestsQuery(enabled = true) {
+  return useQuery({
+    queryKey: ["admin", "access-requests"],
+    queryFn: () => adminApi.getAccessRequests(),
+    enabled,
+    refetchInterval: enabled ? 15000 : false,
+  });
+}
+
+export function useApproveAccessMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, role }) => adminApi.approveAccessRequest(id, role),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "access-requests"] });
+      qc.invalidateQueries({ queryKey: ["admin", "staff"] });
+      qc.invalidateQueries({ queryKey: ["admin", "customers"] });
+      qc.invalidateQueries({ queryKey: ["admin", "audit"] });
+    },
+  });
+}
+
+export function useRejectAccessMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id) => adminApi.rejectAccessRequest(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "access-requests"] });
+      qc.invalidateQueries({ queryKey: ["admin", "staff"] });
+      qc.invalidateQueries({ queryKey: ["admin", "customers"] });
+      qc.invalidateQueries({ queryKey: ["admin", "audit"] });
+    },
+  });
+}
+
 export function useUpdateUserRoleMutation() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, role }) => adminApi.updateUserRole(id, role),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "staff"] });
+      qc.invalidateQueries({ queryKey: ["admin", "access-requests"] });
       qc.invalidateQueries({ queryKey: ["admin", "customers"] });
       qc.invalidateQueries({ queryKey: ["admin", "audit"] });
     },
@@ -124,16 +169,18 @@ export function useUpdateMessageStatusMutation() {
   });
 }
 
-export function useAnalyticsQuery() {
+export function useAnalyticsQuery(enabled = true) {
   return useQuery({
     queryKey: ["admin", "analytics"],
     queryFn: () => adminApi.getAnalytics(),
+    enabled,
   });
 }
 
-export function useAuditLogsQuery(params) {
+export function useAuditLogsQuery(params, enabled = true) {
   return useQuery({
     queryKey: ["admin", "audit", params],
     queryFn: () => adminApi.getAuditLogs(params),
+    enabled,
   });
 }

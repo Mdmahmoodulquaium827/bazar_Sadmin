@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Modal from "../common/Modal";
 import ImageUrlInput from "../uploads/ImageUrlInput";
 import { PRODUCT_CATEGORIES } from "../../constants/statuses";
+import { useLanguage } from "../../context/LanguageContext";
 
 const EMPTY_FORM = {
   title: "",
@@ -31,6 +32,7 @@ export default function ProductFormModal({
   onSubmit,
   submitting,
 }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
 
@@ -82,9 +84,9 @@ export default function ProductFormModal({
     <Modal
       open={open}
       onClose={onClose}
-      title={product ? "Edit Product" : "Add New Product"}
+      title={product ? t("catalog.form.editTitle") : t("catalog.form.addTitle")}
       subtitle={
-        product ? "Update product details in MongoDB" : "Publish a product to the Bazar storefront"
+        product ? t("catalog.form.editSubtitle") : t("catalog.form.addSubtitle")
       }
       maxWidth="max-w-lg"
     >
@@ -97,7 +99,7 @@ export default function ProductFormModal({
 
         <div>
           <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-            Product Title
+            {t("catalog.form.productTitle")}
           </label>
           <input
             type="text"
@@ -111,7 +113,6 @@ export default function ProductFormModal({
                 slug: product ? prev.slug : slugify(title),
               }));
             }}
-            placeholder="e.g. Organic Cotton Hoodie"
             className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-[#F04E23]"
           />
         </div>
@@ -119,7 +120,7 @@ export default function ProductFormModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Slug
+              {t("catalog.form.slug")}
             </label>
             <input
               type="text"
@@ -131,7 +132,7 @@ export default function ProductFormModal({
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Category
+              {t("common.category")}
             </label>
             <select
               value={form.category}
@@ -150,7 +151,7 @@ export default function ProductFormModal({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Price ($)
+              {t("common.price")} ($)
             </label>
             <input
               type="number"
@@ -164,7 +165,7 @@ export default function ProductFormModal({
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Stock
+              {t("common.stock")}
             </label>
             <input
               type="number"
@@ -177,7 +178,7 @@ export default function ProductFormModal({
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Rating
+              {t("common.rating")}
             </label>
             <input
               type="number"
@@ -191,7 +192,7 @@ export default function ProductFormModal({
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Brand
+              {t("common.brand")}
             </label>
             <input
               type="text"
@@ -203,7 +204,7 @@ export default function ProductFormModal({
         </div>
 
         <ImageUrlInput
-          label="Thumbnail Image URL"
+          label={t("catalog.form.thumbnailUrl")}
           required
           value={form.thumbnail}
           onChange={(val) => setForm({ ...form, thumbnail: val })}
@@ -211,14 +212,13 @@ export default function ProductFormModal({
 
         <div>
           <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-            Description
+            {t("common.description")}
           </label>
           <textarea
             required
             rows={3}
             value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Describe key features and materials..."
             className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3.5 py-2.5 text-sm outline-none focus:bg-white focus:border-[#F04E23] resize-none"
           />
         </div>
@@ -230,8 +230,14 @@ export default function ProductFormModal({
             onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
             className="w-4 h-4 rounded accent-[#F04E23]"
           />
-          Feature on storefront homepage
+          {t("catalog.form.featureHome")}
         </label>
+
+        {!product && (
+          <p className="text-[11px] text-neutral-500">
+            {t("catalog.form.draftHint")}
+          </p>
+        )}
 
         <div className="flex justify-end gap-2 pt-3 border-t border-neutral-100">
           <button
@@ -239,7 +245,7 @@ export default function ProductFormModal({
             onClick={onClose}
             className="px-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 cursor-pointer"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -247,10 +253,10 @@ export default function ProductFormModal({
             className="px-5 py-2.5 rounded-xl bg-[#F04E23] hover:bg-[#D94118] disabled:opacity-60 text-white text-xs font-semibold shadow-xs cursor-pointer"
           >
             {submitting
-              ? "Saving..."
+              ? t("common.saving")
               : product
-                ? "Save Changes"
-                : "Publish Product"}
+                ? t("common.save")
+                : t("catalog.form.publishBtn")}
           </button>
         </div>
       </form>

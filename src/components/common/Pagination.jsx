@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function Pagination({
   currentPage = 1,
@@ -8,6 +9,7 @@ export default function Pagination({
   itemLabel = "items",
   onPageChange,
 }) {
+  const { t } = useLanguage();
   const start = totalItems === 0 ? 0 : (currentPage - 1) * perPage + 1;
   const end = Math.min(totalItems, currentPage * perPage);
 
@@ -31,8 +33,13 @@ export default function Pagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-neutral-100">
       <p className="text-xs text-neutral-500 tabular-nums">
-        Showing <span className="font-semibold text-neutral-800">{start}–{end}</span> of{" "}
-        <span className="font-semibold text-neutral-800">{totalItems}</span> {itemLabel}
+        {t("common.showing")}{" "}
+        <span className="font-semibold text-neutral-800">
+          {start}–{end}
+        </span>{" "}
+        {t("common.of")}{" "}
+        <span className="font-semibold text-neutral-800">{totalItems}</span>{" "}
+        {itemLabel}
       </p>
 
       <div className="flex items-center gap-1">

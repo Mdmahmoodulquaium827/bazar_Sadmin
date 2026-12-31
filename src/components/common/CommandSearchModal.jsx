@@ -2,9 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, ArrowRight } from "lucide-react";
 import { ALL_NAV_ITEMS } from "../../constants/navigation";
+import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function CommandSearchModal({ open, onClose }) {
   const [query, setQuery] = useState("");
+  const { permissions } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -21,11 +25,19 @@ export default function CommandSearchModal({ open, onClose }) {
 
   if (!open) return null;
 
-  const filtered = ALL_NAV_ITEMS.filter(
-    (item) =>
-      item.label.toLowerCase().includes(query.trim().toLowerCase()) ||
-      item.section.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const filtered = ALL_NAV_ITEMS.filter((item) => {
+    if (item.permission && !permissions?.[item.permission]) return false;
+    const term = query.trim().toLowerCase();
+    const localizedLabel = t(item.labelKey).toLowerCase();
+    const localizedSection = t(item.sectionKey).toLowerCase();
+    return (
+      !term ||
+      item.label.toLowerCase().includes(term) ||
+      localizedLabel.includes(term) ||
+      item.section.toLowerCase().includes(term) ||
+      localizedSection.includes(term)
+    );
+  });
 
   const handleSelect = (to) => {
     navigate(to);
@@ -48,7 +60,7 @@ export default function CommandSearchModal({ open, onClose }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a page..."
+            placeholder={t("brand.jumpPlaceholder")}
             className="flex-1 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none bg-transparent"
           />
           <kbd className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 border border-neutral-200">
@@ -59,7 +71,7 @@ export default function CommandSearchModal({ open, onClose }) {
         <div className="max-h-72 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <p className="text-xs text-neutral-500 text-center py-6">
-              No matching pages found.
+              {t("brand.noMatchingPages")}
             </p>
           ) : (
             filtered.map((item) => {
@@ -77,10 +89,10 @@ export default function CommandSearchModal({ open, onClose }) {
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-neutral-900 truncate">
-                        {item.label}
+                        {t(item.labelKey)}
                       </p>
                       <p className="text-[11px] text-neutral-400">
-                        {item.section}
+                        {t(item.sectionKey)}
                       </p>
                     </div>
                   </div>

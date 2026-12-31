@@ -6,6 +6,8 @@ import Pagination from "../../components/common/Pagination";
 import EmptyState from "../../components/common/EmptyState";
 import MessageDetailModal from "../../components/support/MessageDetailModal";
 import { MESSAGE_STATUS_META } from "../../constants/statuses";
+import { useLanguage } from "../../context/LanguageContext";
+import { getStatusLabel } from "../../i18n/translations";
 import { useDebounce } from "../../hooks/useDebounce";
 import {
   useMessagesQuery,
@@ -13,13 +15,10 @@ import {
 } from "../../hooks/useAdminQueries";
 import { formatShortDate } from "../../utils/formatters";
 
-const FILTERS = [
-  { key: "all", label: "All" },
-  { key: "new", label: "New" },
-  { key: "replied", label: "Replied" },
-];
+const FILTERS = ["all", "new", "replied"];
 
 export default function SupportPage() {
+  const { lang, t } = useLanguage();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -57,15 +56,15 @@ export default function SupportPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-            Support Inbox
+            {t("support.title")}
           </h1>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Messages submitted through the storefront Contact page
+            {t("support.subtitle")}
           </p>
         </div>
         {newCount > 0 && (
-          <span className="px-3 py-1.5 rounded-xl bg-[#FFF3EF] border border-[#FCD2C4] text-[#D94118] text-xs font-bold">
-            {newCount} unread
+          <span className="px-3 py-1.5 rounded-xl bg-[#FFF3EF] border border-[#FCD2C4] text-[#D94118] text-xs font-bold tabular-nums">
+            {newCount} {t("support.unread")}
           </span>
         )}
       </div>
@@ -81,27 +80,27 @@ export default function SupportPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search messages..."
+              placeholder={t("support.searchPlaceholder")}
               className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] pl-8 pr-3 py-2 text-xs outline-none focus:bg-white focus:border-[#F04E23]"
             />
           </div>
 
           <div className="flex items-center gap-1.5">
-            {FILTERS.map((f) => (
+            {FILTERS.map((key) => (
               <button
-                key={f.key}
+                key={key}
                 type="button"
                 onClick={() => {
-                  setStatus(f.key);
+                  setStatus(key);
                   setPage(1);
                 }}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                  status === f.key
+                  status === key
                     ? "bg-[#F04E23] text-white"
                     : "bg-white border border-neutral-200 text-neutral-600 hover:border-neutral-300"
                 }`}
               >
-                {f.label}
+                {getStatusLabel(key, lang)}
               </button>
             ))}
           </div>
@@ -109,13 +108,13 @@ export default function SupportPage() {
 
         {isLoading ? (
           <div className="py-16 text-center text-xs text-neutral-400">
-            Loading messages...
+            {t("support.loading")}
           </div>
         ) : messages.length === 0 ? (
           <EmptyState
             icon={MessageSquare}
-            title="Inbox is empty"
-            description="Customer contact inquiries will arrive here automatically."
+            title={t("support.emptyTitle")}
+            description={t("support.emptyDesc")}
           />
         ) : (
           <div className="divide-y divide-neutral-100">
@@ -145,7 +144,10 @@ export default function SupportPage() {
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
-                    <StatusBadge label={meta.label} className={meta.className} />
+                    <StatusBadge
+                      label={getStatusLabel(msg.status, lang)}
+                      className={meta.className}
+                    />
                     <span className="text-[10px] text-neutral-400 tabular-nums">
                       {formatShortDate(msg.createdAt)}
                     </span>
@@ -162,7 +164,7 @@ export default function SupportPage() {
             totalPages={pagination.totalPages}
             totalItems={pagination.totalMessages}
             perPage={pagination.perPage}
-            itemLabel="messages"
+            itemLabel={t("common.messages")}
             onPageChange={setPage}
           />
         )}
