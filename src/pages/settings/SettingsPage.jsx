@@ -3,19 +3,26 @@ import { CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 import { ENV } from "../../config/env";
 import { adminApi } from "../../api/adminApi";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
+import { getRoleLabel } from "../../i18n/translations";
 import Avatar from "../../components/common/Avatar";
+import LanguageSwitcher from "../../components/common/LanguageSwitcher";
 
 export default function SettingsPage() {
-  const { profile, autoRefresh, setAutoRefresh, logout } = useAuth();
-  const [health, setHealth] = useState({ status: "checking", message: "Checking API..." });
+  const { profile, role, autoRefresh, setAutoRefresh, logout } = useAuth();
+  const { lang, t } = useLanguage();
+  const [health, setHealth] = useState({
+    status: "checking",
+    message: t("settings.checking"),
+  });
 
   const checkHealth = async () => {
-    setHealth({ status: "checking", message: "Checking API..." });
+    setHealth({ status: "checking", message: t("settings.checking") });
     try {
       const res = await adminApi.getHealth();
       setHealth({
         status: "online",
-        message: res.message || "Backend is healthy",
+        message: res.message || "API is healthy",
       });
     } catch (err) {
       setHealth({
@@ -27,25 +34,39 @@ export default function SettingsPage() {
 
   useEffect(() => {
     checkHealth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <div className="space-y-5 max-w-3xl">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-          Settings
+          {t("settings.title")}
         </h1>
         <p className="text-xs text-neutral-500 mt-0.5">
-          Backend connectivity, live polling, and your admin account
+          {t("settings.subtitle")}
         </p>
       </div>
+
+      {/* Language Preference Card */}
+      <section className="bg-white border border-neutral-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-sm font-bold text-neutral-950">
+            {t("settings.languageTitle")}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            {t("settings.languageSub")}
+          </p>
+        </div>
+        <LanguageSwitcher />
+      </section>
 
       {/* Backend Health Card */}
       <section className="bg-white border border-neutral-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-neutral-950">
-              API Connection
+              {t("settings.apiTitle")}
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">{ENV.API_URL}</p>
           </div>
@@ -54,7 +75,7 @@ export default function SettingsPage() {
             onClick={checkHealth}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 hover:bg-neutral-50 text-xs font-semibold text-neutral-700 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Test Connection
+            <RefreshCw className="w-3.5 h-3.5" /> {t("settings.testConn")}
           </button>
         </div>
 
@@ -80,10 +101,10 @@ export default function SettingsPage() {
       <section className="bg-white border border-neutral-200/80 rounded-2xl p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-4">
         <div>
           <h2 className="text-sm font-bold text-neutral-950">
-            Live Order Queue Polling
+            {t("settings.pollingTitle")}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">
-            Automatically refresh Order Queue and Overview every 10–15 seconds
+            {t("settings.pollingSub")}
           </p>
         </div>
 
@@ -113,8 +134,8 @@ export default function SettingsPage() {
               {profile?.name || "Admin"}
             </p>
             <p className="text-xs text-neutral-500">{profile?.email}</p>
-            <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-neutral-950 text-white text-[10px] font-semibold uppercase">
-              {profile?.role || "admin"}
+            <span className="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#F04E23] text-white text-[10px] font-semibold">
+              {getRoleLabel(role, lang)}
             </span>
           </div>
         </div>
@@ -124,7 +145,7 @@ export default function SettingsPage() {
           onClick={logout}
           className="px-4 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer"
         >
-          Sign Out
+          {t("brand.signOut")}
         </button>
       </section>
     </div>

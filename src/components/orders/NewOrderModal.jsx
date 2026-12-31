@@ -1,9 +1,11 @@
 import { useState } from "react";
 import Modal from "../common/Modal";
 import { useProductsQuery } from "../../hooks/useAdminQueries";
+import { useLanguage } from "../../context/LanguageContext";
 import { formatCurrency } from "../../utils/formatters";
 
 export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
+  const { t } = useLanguage();
   const { data: productsRes } = useProductsQuery({ limit: 100 });
   const products = productsRes?.data || [];
 
@@ -29,7 +31,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
     e.preventDefault();
     setError("");
     if (!form.productId) {
-      setError("Please select a product.");
+      setError(t("orders.create.selectError"));
       return;
     }
 
@@ -75,8 +77,8 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
     <Modal
       open={open}
       onClose={onClose}
-      title="Create Manual Order"
-      subtitle="Add a phone, retail, or assisted customer order directly to MongoDB"
+      title={t("orders.create.title")}
+      subtitle={t("orders.create.subtitle")}
       maxWidth="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -88,7 +90,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
 
         <div>
           <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-            Select Product
+            {t("orders.create.selectProduct")}
           </label>
           <select
             required
@@ -96,10 +98,10 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
             onChange={(e) => setForm({ ...form, productId: e.target.value })}
             className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-[#F04E23]"
           >
-            <option value="">Choose a product...</option>
+            <option value="">{t("orders.create.chooseProduct")}</option>
             {products.map((p) => (
               <option key={p._id} value={p._id}>
-                {p.title} — {formatCurrency(p.price)} ({p.stock} in stock)
+                {p.title} — {formatCurrency(p.price)} ({p.stock} {t("orders.create.inStock")})
               </option>
             ))}
           </select>
@@ -108,7 +110,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
         <div className="grid grid-cols-3 gap-3">
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Qty
+              {t("common.qty")}
             </label>
             <input
               type="number"
@@ -122,7 +124,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Size
+              {t("common.size")}
             </label>
             <select
               value={form.size}
@@ -138,7 +140,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Payment
+              {t("common.payment")}
             </label>
             <select
               value={form.paymentMethod}
@@ -156,7 +158,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Customer Name
+              {t("orders.create.customerName")}
             </label>
             <input
               type="text"
@@ -164,13 +166,12 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
               minLength={2}
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-              placeholder="e.g. Ayesha Rahman"
               className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-[#F04E23]"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Phone
+              {t("common.phone")}
             </label>
             <input
               type="tel"
@@ -186,7 +187,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              Email (optional)
+              {t("orders.create.emailOptional")}
             </label>
             <input
               type="email"
@@ -200,7 +201,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
           </div>
           <div>
             <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-              City
+              {t("common.city")}
             </label>
             <input
               type="text"
@@ -214,7 +215,7 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
 
         <div>
           <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
-            Delivery Address
+            {t("orders.create.deliveryAddress")}
           </label>
           <input
             type="text"
@@ -222,14 +223,15 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
             minLength={3}
             value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })}
-            placeholder="House, Road, Area"
             className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] px-3 py-2.5 text-sm outline-none focus:bg-white focus:border-[#F04E23]"
           />
         </div>
 
         <div className="flex items-center justify-between pt-3 border-t border-neutral-100">
           <div>
-            <p className="text-[11px] text-neutral-400">Estimated Total</p>
+            <p className="text-[11px] text-neutral-400">
+              {t("orders.create.estimatedTotal")}
+            </p>
             <p className="text-lg font-bold text-neutral-950 tabular-nums">
               {formatCurrency(estimatedTotal)}
             </p>
@@ -240,14 +242,14 @@ export default function NewOrderModal({ open, onClose, onSubmit, submitting }) {
               onClick={onClose}
               className="px-4 py-2.5 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 cursor-pointer"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={submitting}
               className="px-5 py-2.5 rounded-xl bg-[#F04E23] hover:bg-[#D94118] disabled:opacity-60 text-white text-xs font-semibold shadow-xs cursor-pointer"
             >
-              {submitting ? "Creating..." : "Create Order"}
+              {submitting ? t("orders.create.creating") : t("orders.create.createBtn")}
             </button>
           </div>
         </div>

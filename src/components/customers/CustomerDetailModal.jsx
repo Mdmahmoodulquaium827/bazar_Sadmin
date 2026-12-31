@@ -2,9 +2,12 @@ import Modal from "../common/Modal";
 import Avatar from "../common/Avatar";
 import StatusBadge from "../common/StatusBadge";
 import { ROLE_META } from "../../constants/statuses";
+import { useLanguage } from "../../context/LanguageContext";
+import { getRoleLabel } from "../../i18n/translations";
 import { formatCurrency, formatDateOnly } from "../../utils/formatters";
 
 export default function CustomerDetailModal({ customer, onClose }) {
+  const { lang, t } = useLanguage();
   if (!customer) return null;
   const roleMeta = ROLE_META[customer.role] || ROLE_META.customer;
 
@@ -12,8 +15,8 @@ export default function CustomerDetailModal({ customer, onClose }) {
     <Modal
       open={Boolean(customer)}
       onClose={onClose}
-      title="Customer Profile"
-      subtitle={`Joined ${formatDateOnly(customer.createdAt)}`}
+      title={t("customers.modalTitle")}
+      subtitle={`${t("customers.joined")} ${formatDateOnly(customer.createdAt)}`}
       maxWidth="max-w-md"
     >
       <div className="space-y-4">
@@ -25,20 +28,27 @@ export default function CustomerDetailModal({ customer, onClose }) {
             </h3>
             <p className="text-xs text-neutral-500 truncate">{customer.email}</p>
             <div className="mt-1.5">
-              <StatusBadge label={roleMeta.label} className={roleMeta.className} />
+              <StatusBadge
+                label={getRoleLabel(customer.role, lang)}
+                className={roleMeta.className}
+              />
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3.5 rounded-xl border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-400">Total Orders</p>
+            <p className="text-[11px] text-neutral-400">
+              {t("customers.totalOrders")}
+            </p>
             <p className="text-xl font-bold text-neutral-950 tabular-nums mt-0.5">
               {customer.orderCount || 0}
             </p>
           </div>
           <div className="p-3.5 rounded-xl border border-neutral-200/80">
-            <p className="text-[11px] text-neutral-400">Lifetime Spend</p>
+            <p className="text-[11px] text-neutral-400">
+              {t("customers.lifetimeSpend")}
+            </p>
             <p className="text-xl font-bold text-neutral-950 tabular-nums mt-0.5">
               {formatCurrency(customer.totalSpent || 0)}
             </p>
@@ -47,21 +57,23 @@ export default function CustomerDetailModal({ customer, onClose }) {
 
         <div className="p-4 rounded-xl border border-neutral-200/80 text-xs space-y-2">
           <div>
-            <p className="text-neutral-400">Phone</p>
+            <p className="text-neutral-400">{t("common.phone")}</p>
             <p className="font-semibold text-neutral-900">
-              {customer.phone || "Not provided"}
+              {customer.phone || t("customers.notProvided")}
             </p>
           </div>
           <div>
-            <p className="text-neutral-400">Default Address</p>
+            <p className="text-neutral-400">{t("customers.defaultAddress")}</p>
             <p className="font-semibold text-neutral-900">
-              {customer.address || "Not provided"}
+              {customer.address || t("customers.notProvided")}
             </p>
           </div>
           <div>
-            <p className="text-neutral-400">Last Order</p>
+            <p className="text-neutral-400">{t("customers.lastOrder")}</p>
             <p className="font-semibold text-neutral-900">
-              {customer.lastOrderAt ? formatDateOnly(customer.lastOrderAt) : "No orders yet"}
+              {customer.lastOrderAt
+                ? formatDateOnly(customer.lastOrderAt)
+                : t("customers.noOrdersYet")}
             </p>
           </div>
         </div>

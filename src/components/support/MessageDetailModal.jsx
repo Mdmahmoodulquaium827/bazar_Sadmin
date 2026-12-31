@@ -2,6 +2,8 @@ import Modal from "../common/Modal";
 import Avatar from "../common/Avatar";
 import StatusBadge from "../common/StatusBadge";
 import { MESSAGE_STATUS_META } from "../../constants/statuses";
+import { useLanguage } from "../../context/LanguageContext";
+import { getStatusLabel } from "../../i18n/translations";
 import { formatShortDate } from "../../utils/formatters";
 
 export default function MessageDetailModal({
@@ -10,6 +12,7 @@ export default function MessageDetailModal({
   onToggleStatus,
   updating,
 }) {
+  const { lang, t } = useLanguage();
   if (!message) return null;
   const meta = MESSAGE_STATUS_META[message.status] || MESSAGE_STATUS_META.new;
   const nextStatus = message.status === "new" ? "replied" : "new";
@@ -18,8 +21,8 @@ export default function MessageDetailModal({
     <Modal
       open={Boolean(message)}
       onClose={onClose}
-      title="Support Inquiry"
-      subtitle={`Received ${formatShortDate(message.createdAt)}`}
+      title={t("support.modalTitle")}
+      subtitle={`${t("support.received")} ${formatShortDate(message.createdAt)}`}
       maxWidth="max-w-md"
     >
       <div className="space-y-4">
@@ -35,7 +38,10 @@ export default function MessageDetailModal({
               </p>
             </div>
           </div>
-          <StatusBadge label={meta.label} className={meta.className} />
+          <StatusBadge
+            label={getStatusLabel(message.status, lang)}
+            className={meta.className}
+          />
         </div>
 
         <div className="p-4 rounded-xl bg-[#F6F6F7] border border-neutral-200/70 text-sm text-neutral-800 leading-relaxed whitespace-pre-wrap">
@@ -47,7 +53,7 @@ export default function MessageDetailModal({
             href={`mailto:${message.email}?subject=Re: Your Bazar Support Request`}
             className="px-4 py-2 rounded-xl border border-neutral-200 text-xs font-semibold text-neutral-800 hover:bg-neutral-50 transition"
           >
-            Reply via Email
+            {t("support.replyEmail")}
           </a>
           <button
             type="button"
@@ -59,7 +65,9 @@ export default function MessageDetailModal({
                 : "bg-neutral-900 hover:bg-neutral-800"
             }`}
           >
-            {nextStatus === "replied" ? "Mark as Replied" : "Reopen as New"}
+            {nextStatus === "replied"
+              ? t("support.markReplied")
+              : t("support.reopenNew")}
           </button>
         </div>
       </div>

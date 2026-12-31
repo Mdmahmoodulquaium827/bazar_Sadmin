@@ -11,12 +11,14 @@ import {
   Cell,
 } from "recharts";
 import RevenueChart from "../../components/dashboard/RevenueChart";
+import { useLanguage } from "../../context/LanguageContext";
 import { useAnalyticsQuery } from "../../hooks/useAdminQueries";
 import { formatCurrency } from "../../utils/formatters";
 
 const PIE_COLORS = ["#F04E23", "#065F46", "#111827", "#D97706"];
 
 export default function AnalyticsPage() {
+  const { t } = useLanguage();
   const { data, isLoading, isError, error } = useAnalyticsQuery();
   const analytics = data?.data;
 
@@ -24,10 +26,10 @@ export default function AnalyticsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-          Analytics
+          {t("analytics.title")}
         </h1>
         <p className="text-xs text-neutral-500 mt-0.5">
-          Revenue performance, payment split, top sellers, and category inventory
+          {t("analytics.subtitle")}
         </p>
       </div>
 
@@ -39,25 +41,24 @@ export default function AnalyticsPage() {
 
       {isLoading ? (
         <div className="py-20 text-center text-xs text-neutral-400">
-          Calculating analytics...
+          {t("analytics.calculating")}
         </div>
       ) : (
         <>
           <RevenueChart
             data={analytics?.revenueTrend || []}
-            title="14-Day Revenue Trend"
-            subtitle="Daily order value across all fulfilled and active orders"
+            title={t("analytics.trend14d")}
+            subtitle={t("analytics.trend14dSub")}
             height={280}
           />
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            {/* Category Breakdown */}
             <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
               <h3 className="text-sm font-bold text-neutral-900">
-                Stock by Category
+                {t("analytics.stockByCategory")}
               </h3>
               <p className="text-xs text-neutral-500 mt-0.5 mb-4">
-                Top 10 categories by product count
+                {t("analytics.stockByCategorySub")}
               </p>
               <div style={{ width: "100%", height: 260 }}>
                 <ResponsiveContainer>
@@ -93,7 +94,7 @@ export default function AnalyticsPage() {
                     />
                     <Bar
                       dataKey="totalStock"
-                      name="Total Stock"
+                      name={t("analytics.totalStock")}
                       fill="#065F46"
                       radius={[6, 6, 0, 0]}
                     />
@@ -102,17 +103,16 @@ export default function AnalyticsPage() {
               </div>
             </section>
 
-            {/* Payment Split */}
             <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
               <h3 className="text-sm font-bold text-neutral-900">
-                Payment Methods
+                {t("analytics.paymentMethods")}
               </h3>
               <p className="text-xs text-neutral-500 mt-0.5 mb-4">
-                Revenue split between COD and Card orders
+                {t("analytics.paymentMethodsSub")}
               </p>
               {(analytics?.paymentBreakdown || []).length === 0 ? (
                 <p className="text-xs text-neutral-500 py-20 text-center">
-                  No order data yet.
+                  {t("analytics.noOrderData")}
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
@@ -158,7 +158,7 @@ export default function AnalyticsPage() {
                               {p.method}
                             </p>
                             <p className="text-[10px] text-neutral-400">
-                              {p.count} orders
+                              {p.count} {t("analytics.ordersCount")}
                             </p>
                           </div>
                         </div>
@@ -173,23 +173,24 @@ export default function AnalyticsPage() {
             </section>
           </div>
 
-          {/* Top Products */}
           <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
             <h3 className="text-sm font-bold text-neutral-900 mb-3">
-              Top Selling Products
+              {t("analytics.topProducts")}
             </h3>
             {(analytics?.topProducts || []).length === 0 ? (
               <p className="text-xs text-neutral-500 py-8 text-center">
-                Top sellers will appear after orders are placed.
+                {t("analytics.noTopProducts")}
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs min-w-[420px]">
                   <thead>
                     <tr className="border-b border-neutral-100 text-neutral-400 font-semibold">
-                      <th className="py-2.5 pr-3">Product</th>
-                      <th className="py-2.5 px-3">Units Sold</th>
-                      <th className="py-2.5 pl-3 text-right">Revenue</th>
+                      <th className="py-2.5 pr-3">{t("analytics.productCol")}</th>
+                      <th className="py-2.5 px-3">{t("analytics.unitsSold")}</th>
+                      <th className="py-2.5 pl-3 text-right">
+                        {t("analytics.revenue")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-100">

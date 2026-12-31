@@ -18,6 +18,8 @@ import NewOrderModal from "../../components/orders/NewOrderModal";
 import Pagination from "../../components/common/Pagination";
 import { ORDER_STATUS_FILTERS } from "../../constants/statuses";
 import { useAuth } from "../../context/AuthContext";
+import { useLanguage } from "../../context/LanguageContext";
+import { getStatusLabel } from "../../i18n/translations";
 import { useDebounce } from "../../hooks/useDebounce";
 import {
   useCreateOrderMutation,
@@ -29,6 +31,7 @@ import { exportOrdersToCsv, formatCurrency } from "../../utils/formatters";
 
 export default function OrderQueuePage() {
   const { autoRefresh } = useAuth();
+  const { lang, t } = useLanguage();
   const pollMs = autoRefresh ? 10000 : false;
 
   const [statusFilter, setStatusFilter] = useState("all");
@@ -64,53 +67,53 @@ export default function OrderQueuePage() {
 
   const quickStats = [
     {
-      label: "Total Orders",
+      label: t("orders.stats.totalOrders"),
       value: String(overview?.totalOrders ?? 0).padStart(2, "0"),
       icon: ShoppingBag,
       iconBg: "bg-[#FFF3EF] text-[#F04E23]",
       trendText: `${overview?.statusCounts?.delivered ?? 0}`,
-      subText: "fulfilled total",
+      subText: t("orders.stats.fulfilledTotal"),
     },
     {
-      label: "Confirmed",
+      label: t("orders.stats.confirmed"),
       value: String(overview?.unfulfilledCount ?? 0).padStart(2, "0"),
       icon: Clock,
       iconBg: "bg-amber-50 text-amber-600",
-      trendText: "Action",
-      subText: "needs dispatch",
+      trendText: t("orders.stats.action"),
+      subText: t("orders.stats.needsDispatch"),
     },
     {
-      label: "Processing",
+      label: t("orders.stats.processing"),
       value: String(overview?.processingCount ?? 0).padStart(2, "0"),
       icon: Truck,
       iconBg: "bg-[#FFF3EF] text-[#D94118]",
       trendText: `${overview?.cancelledCount ?? 0}`,
       trendTone: (overview?.cancelledCount ?? 0) > 0 ? "negative" : "positive",
-      subText: "cancelled",
+      subText: t("orders.stats.cancelled"),
     },
     {
-      label: "Fulfilled Today",
+      label: t("orders.stats.fulfilledToday"),
       value: String(overview?.fulfilledTodayCount ?? 0).padStart(2, "0"),
       icon: CheckCircle2,
       iconBg: "bg-emerald-50 text-emerald-700",
-      trendText: "Live",
-      subText: "updated today",
+      trendText: t("orders.stats.live"),
+      subText: t("orders.stats.updatedToday"),
     },
     {
-      label: "Revenue Today",
+      label: t("orders.stats.revenueToday"),
       value: formatCurrency(overview?.revenueToday ?? 0),
       icon: DollarSign,
       iconBg: "bg-emerald-50 text-emerald-700",
       trendText: formatCurrency(overview?.totalRevenue ?? 0),
-      subText: "all-time",
+      subText: t("orders.stats.allTime"),
     },
     {
-      label: "Avg Order Value",
+      label: t("orders.stats.avgOrderValue"),
       value: formatCurrency(overview?.avgOrderValue ?? 0),
       icon: TrendingUp,
       iconBg: "bg-neutral-100 text-neutral-800",
       trendText: `${overview?.totalCustomers ?? 0}`,
-      subText: "customers",
+      subText: t("orders.stats.customers"),
     },
   ];
 
@@ -133,11 +136,10 @@ export default function OrderQueuePage() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Page Header (matches Confidency OS demo adapted to Bazar palette) */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-neutral-950">
-            Order Queue
+            {t("orders.title")}
           </h1>
         </div>
 
@@ -149,7 +151,7 @@ export default function OrderQueuePage() {
               }`}
             />
             <span>
-              {autoRefresh ? "Auto-refreshing every 10s" : "Auto-refresh paused"}
+              {autoRefresh ? t("orders.autoRefreshing") : t("orders.autoPaused")}
             </span>
           </div>
 
@@ -161,7 +163,7 @@ export default function OrderQueuePage() {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 text-xs font-semibold text-neutral-800 transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              Export
+              {t("common.export")}
             </button>
 
             <button
@@ -172,7 +174,7 @@ export default function OrderQueuePage() {
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`}
               />
-              Sync
+              {t("common.sync")}
             </button>
 
             <button
@@ -181,25 +183,21 @@ export default function OrderQueuePage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F04E23] hover:bg-[#D94118] text-white text-xs font-semibold shadow-[0_4px_12px_rgba(240,78,35,0.28)] transition cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              New Order
+              {t("orders.newOrder")}
             </button>
           </div>
         </div>
       </div>
 
-      {/* 6-KPI Quick Stats Row */}
-      <QuickStatsGrid title="Quick Stats" stats={quickStats} />
+      <QuickStatsGrid title={t("orders.quickStats")} stats={quickStats} />
 
-      {/* All Orders Table Card */}
       <section className="bg-white border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_rgba(15,23,42,0.03)]">
-        {/* Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4">
           <h2 className="text-sm font-bold text-neutral-900 shrink-0">
-            All Orders
+            {t("orders.allOrders")}
           </h2>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 xl:justify-end">
-            {/* Search Input */}
             <div className="relative flex-1 sm:max-w-[260px]">
               <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -209,12 +207,11 @@ export default function OrderQueuePage() {
                   setSearchInput(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search orders, customers..."
+                placeholder={t("orders.searchPlaceholder")}
                 className="w-full rounded-xl border border-neutral-200 bg-[#F6F6F7] pl-8 pr-3 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 outline-none focus:bg-white focus:border-[#F04E23] transition"
               />
             </div>
 
-            {/* Filter Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
               {ORDER_STATUS_FILTERS.map((filter) => {
                 const active = statusFilter === filter.key;
@@ -232,7 +229,7 @@ export default function OrderQueuePage() {
                         : "bg-white border border-neutral-200/80 text-neutral-600 hover:border-neutral-300 hover:text-neutral-950"
                     }`}
                   >
-                    {filter.label}
+                    {getStatusLabel(filter.key, lang)}
                   </button>
                 );
               })}
@@ -240,10 +237,9 @@ export default function OrderQueuePage() {
           </div>
         </div>
 
-        {/* Orders Content */}
         {ordersQuery.isLoading ? (
           <div className="py-16 text-center text-xs text-neutral-400">
-            Loading orders from MongoDB...
+            {t("orders.loadingOrders")}
           </div>
         ) : ordersQuery.isError ? (
           <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
@@ -262,14 +258,13 @@ export default function OrderQueuePage() {
           />
         )}
 
-        {/* Pagination */}
         {!ordersQuery.isLoading && pagination.totalOrders > 0 && (
           <Pagination
             currentPage={pagination.currentPage}
             totalPages={pagination.totalPages}
             totalItems={pagination.totalOrders}
             perPage={pagination.perPage}
-            itemLabel="orders"
+            itemLabel={t("common.orders")}
             onPageChange={setPage}
           />
         )}

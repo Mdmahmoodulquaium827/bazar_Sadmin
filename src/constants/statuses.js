@@ -48,19 +48,65 @@ export const MESSAGE_STATUS_META = {
 };
 
 export const ROLE_META = {
-  admin: {
-    label: "Admin",
-    className: "bg-neutral-950 text-white",
-  },
-  superadmin: {
+  super_admin: {
     label: "Super Admin",
     className: "bg-[#F04E23] text-white",
+    level: 5,
+  },
+  sub_admin: {
+    label: "Sub Admin",
+    className: "bg-neutral-950 text-white",
+    level: 4,
+  },
+  admin: {
+    label: "Sub Admin",
+    className: "bg-neutral-950 text-white",
+    level: 4,
+  },
+  manager: {
+    label: "Manager",
+    className: "bg-emerald-50 text-emerald-800 border border-emerald-200/80",
+    level: 3,
+  },
+  staff: {
+    label: "Staff",
+    className: "bg-[#FFF3EF] text-[#D94118] border border-[#FCD2C4]",
+    level: 2,
+  },
+  employee: {
+    label: "Employee",
+    className: "bg-amber-50 text-amber-800 border border-amber-200/80",
+    level: 1,
   },
   customer: {
     label: "Customer",
-    className: "bg-neutral-100 text-neutral-700 border border-neutral-200/80",
+    className: "bg-neutral-100 text-neutral-600 border border-neutral-200/80",
+    level: 0,
   },
 };
+
+export const ROLE_OPTIONS = [
+  {
+    value: "sub_admin",
+    label: "Sub Admin",
+    description: "Manage Manager/Staff/Employee, add products & view analytics",
+  },
+  {
+    value: "manager",
+    label: "Manager",
+    description: "Manage orders, support inbox & view Staff/Employee/Customer",
+  },
+  {
+    value: "staff",
+    label: "Staff",
+    description: "Process orders & support; sees only Employee & Customer",
+  },
+  {
+    value: "employee",
+    label: "Employee",
+    description: "Basic operations; sees only Customer profiles",
+  },
+];
 
 export const PRODUCT_CATEGORIES = [
   "beauty",

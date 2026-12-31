@@ -6,6 +6,7 @@ export const adminApi = {
   getMe: () => axiosClient.get("/users/me"),
   getBootstrapStatus: () => axiosClient.get("/admin/bootstrap-status"),
   bootstrapAdmin: () => axiosClient.post("/admin/bootstrap"),
+  requestAccess: () => axiosClient.post("/admin/access-request"),
 
   // Overview & Analytics
   getOverview: () => axiosClient.get("/admin/overview"),
@@ -24,8 +25,15 @@ export const adminApi = {
   updateProduct: (id, data) => axiosClient.patch(`/products/${id}`, data),
   deleteProduct: (id) => axiosClient.delete(`/products/${id}`),
 
-  // Customers & Staff
+  // Customers & Staff (ABAC isolated server-side)
   getCustomers: (params) => axiosClient.get("/admin/customers", { params }),
+  getUserById: (id) => axiosClient.get(`/admin/customers/${id}`),
+  getStaff: (params) => axiosClient.get("/admin/staff", { params }),
+  getAccessRequests: () => axiosClient.get("/admin/access-requests"),
+  approveAccessRequest: (id, role) =>
+    axiosClient.post(`/admin/access-requests/${id}/approve`, { role }),
+  rejectAccessRequest: (id) =>
+    axiosClient.post(`/admin/access-requests/${id}/reject`),
   updateUserRole: (id, role) =>
     axiosClient.patch(`/admin/customers/${id}/role`, { role }),
 

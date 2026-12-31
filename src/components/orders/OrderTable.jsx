@@ -1,14 +1,23 @@
 import { useMemo, useState } from "react";
-import { MoreHorizontal, Eye, CheckCircle2, Truck, XCircle, ShoppingBag } from "lucide-react";
+import {
+  MoreHorizontal,
+  Eye,
+  CheckCircle2,
+  Truck,
+  XCircle,
+  ShoppingBag,
+} from "lucide-react";
 import DataTable from "../tables/DataTable";
 import Avatar from "../common/Avatar";
 import StatusBadge from "../common/StatusBadge";
 import EmptyState from "../common/EmptyState";
 import { ORDER_STATUS_META, PAYMENT_STATUS_META } from "../../constants/statuses";
+import { useLanguage } from "../../context/LanguageContext";
+import { getStatusLabel } from "../../i18n/translations";
 import { formatCurrency, formatShortDate } from "../../utils/formatters";
 
 function formatItemsSummary(items = []) {
-  if (!items.length) return "No items";
+  if (!items.length) return "—";
   const first = items[0];
   const label = `${first.quantity}× ${first.title}`;
   return items.length > 1 ? `${label} +${items.length - 1}` : label;
@@ -21,12 +30,13 @@ export default function OrderTable({
   updatingId,
 }) {
   const [openMenuId, setOpenMenuId] = useState(null);
+  const { lang, t } = useLanguage();
 
   const columns = useMemo(
     () => [
       {
         id: "customer",
-        header: "Name",
+        header: t("orders.table.name"),
         cell: ({ row }) => {
           const order = row.original;
           const name = order.shipping?.fullName || order.userId?.name || "Customer";
@@ -46,7 +56,7 @@ export default function OrderTable({
       },
       {
         id: "items",
-        header: "Items",
+        header: t("orders.table.items"),
         cell: ({ row }) => (
           <p className="text-xs text-neutral-700 font-medium max-w-[160px] line-clamp-2 leading-snug">
             {formatItemsSummary(row.original.items)}
@@ -55,7 +65,7 @@ export default function OrderTable({
       },
       {
         id: "total",
-        header: "Total",
+        header: t("orders.table.total"),
         cell: ({ row }) => (
           <span className="text-[13px] font-bold text-neutral-950 tabular-nums whitespace-nowrap">
             {formatCurrency(row.original.totalAmount)}
@@ -64,25 +74,35 @@ export default function OrderTable({
       },
       {
         id: "payment",
-        header: "Payment",
+        header: t("orders.table.payment"),
         cell: ({ row }) => {
-          const meta =
-            PAYMENT_STATUS_META[row.original.paymentMethod] || PAYMENT_STATUS_META.cod;
-          return <StatusBadge label={meta.label} className={meta.className} />;
+          const key = row.original.paymentMethod || "cod";
+          const meta = PAYMENT_STATUS_META[key] || PAYMENT_STATUS_META.cod;
+          return (
+            <StatusBadge
+              label={getStatusLabel(key, lang)}
+              className={meta.className}
+            />
+          );
         },
       },
       {
         id: "fulfillment",
-        header: "Fulfillment",
+        header: t("orders.table.fulfillment"),
         cell: ({ row }) => {
-          const meta =
-            ORDER_STATUS_META[row.original.status] || ORDER_STATUS_META.confirmed;
-          return <StatusBadge label={meta.label} className={meta.className} />;
+          const key = row.original.status || "confirmed";
+          const meta = ORDER_STATUS_META[key] || ORDER_STATUS_META.confirmed;
+          return (
+            <StatusBadge
+              label={getStatusLabel(key, lang)}
+              className={meta.className}
+            />
+          );
         },
       },
       {
         id: "channel",
-        header: "Channel",
+        header: t("orders.table.channel"),
         cell: ({ row }) => (
           <span className="text-xs text-neutral-600 font-medium whitespace-nowrap">
             {row.original.shipping?.city || "Online Store"}
@@ -91,7 +111,7 @@ export default function OrderTable({
       },
       {
         id: "date",
-        header: "Date",
+        header: t("orders.table.date"),
         cell: ({ row }) => (
           <span className="text-xs text-neutral-500 whitespace-nowrap tabular-nums">
             {formatShortDate(row.original.createdAt)}
@@ -100,7 +120,7 @@ export default function OrderTable({
       },
       {
         id: "action",
-        header: "Action",
+        header: t("orders.table.action"),
         meta: { headerClassName: "text-right", cellClassName: "text-right" },
         cell: ({ row }) => {
           const order = row.original;
@@ -135,7 +155,7 @@ export default function OrderTable({
                       }}
                       className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-700 hover:bg-neutral-100 cursor-pointer"
                     >
-                      <Eye className="w-3.5 h-3.5" /> View Details
+                      <Eye className="w-3.5 h-3.5" /> {t("orders.menu.viewDetails")}
                     </button>
                     {order.status !== "shipping" && (
                       <button
@@ -146,7 +166,7 @@ export default function OrderTable({
                         }}
                         className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#D94118] hover:bg-[#FFF3EF] cursor-pointer"
                       >
-                        <Truck className="w-3.5 h-3.5" /> Mark Processing
+                        <Truck className="w-3.5 h-3.5" /> {t("orders.menu.markProcessing")}
                       </button>
                     )}
                     {order.status !== "delivered" && (
@@ -158,7 +178,7 @@ export default function OrderTable({
                         }}
                         className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-emerald-700 hover:bg-emerald-50 cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Mark Fulfilled
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {t("orders.menu.markFulfilled")}
                       </button>
                     )}
                     {order.status !== "cancelled" && (
@@ -170,7 +190,7 @@ export default function OrderTable({
                         }}
                         className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
                       >
-                        <XCircle className="w-3.5 h-3.5" /> Cancel Order
+                        <XCircle className="w-3.5 h-3.5" /> {t("orders.menu.cancelOrder")}
                       </button>
                     )}
                   </div>
@@ -181,32 +201,30 @@ export default function OrderTable({
         },
       },
     ],
-    [openMenuId, onSelectOrder, onStatusChange, updatingId]
+    [openMenuId, onSelectOrder, onStatusChange, updatingId, lang, t]
   );
 
   if (orders.length === 0) {
     return (
       <EmptyState
         icon={ShoppingBag}
-        title="No orders found"
-        description="Orders placed on the Bazar storefront or created manually will appear here."
+        title={t("orders.noOrders")}
+        description={t("orders.noOrdersDesc")}
       />
     );
   }
 
   return (
     <>
-      {/* Desktop Table */}
       <div className="hidden md:block">
         <DataTable columns={columns} data={orders} onRowClick={onSelectOrder} />
       </div>
 
-      {/* Mobile Compact List (matches Demo Image 1 right panel) */}
       <div className="md:hidden divide-y divide-neutral-100">
         <div className="grid grid-cols-[1.5fr_1fr_auto_auto] gap-2 pb-2 text-[11px] font-semibold text-neutral-400">
-          <span>Name</span>
-          <span>Items</span>
-          <span className="text-right">Total</span>
+          <span>{t("orders.table.name")}</span>
+          <span>{t("orders.table.items")}</span>
+          <span className="text-right">{t("orders.table.total")}</span>
           <span className="w-7" />
         </div>
         {orders.map((order) => {
